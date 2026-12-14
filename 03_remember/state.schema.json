@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://klarifiarc.smallthangs.ca/schemas/state.schema.json",
+  "title": "KARC Stateless Turn-Based Execution State",
+  "description": "Audit-ready schema for tracking agent turn transitions, policy gate outcomes, HITL approvals, and context budgets under Pillar R (Remember).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "turn_number",
+    "timestamp_utc",
+    "status",
+    "active_karc_pillar",
+    "intent_ref",
+    "context_tokens_used",
+    "confidence_score",
+    "dlp_scan_status",
+    "hitl_gate",
+    "last_action_summary",
+    "audit_log_pointer"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^SES-[A-Z0-9-]+$"
+    },
+    "turn_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "INITIALIZED",
+        "IN_PROGRESS",
+        "HITL_BLOCKED",
+        "APPROVED_TO_RESUME",
+        "COMPLETED",
+        "HALTED_RED_STOP"
+      ]
+    },
+    "active_karc_pillar": {
+      "type": "string",
+      "enum": ["Know", "Act", "Remember", "Coordinate"]
+    },
+    "intent_ref": {
+      "type": "string",
+      "minLength": 3
+    },
+    "context_tokens_used": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4000
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "dlp_scan_status": {
+      "type": "string",
+      "enum": ["CLEAN", "REDACTED_AND_DROPPED", "BLOCKED_VIOLATION"]
+    },
+    "hitl_gate": {
+      "type": "object",
+      "required": ["required", "approved", "trigger_code", "approver_role", "approval_reference"],
+      "additionalProperties": false,
+      "properties": {
+        "required": { "type": "boolean" },
+        "approved": { "type": "boolean" },
+        "trigger_code": {
+          "type": ["string", "null"],
+          "enum": ["RS-01", "RS-02", "RS-03", "RS-04", "RS-05", null]
+        },
+        "approver_role": {
+          "type": ["string", "null"]
+        },
+        "approval_reference": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "last_action_summary": {
+      "type": "string",
+      "minLength": 5
+    },
+    "audit_log_pointer": {
+      "type": "string",
+      "minLength": 5
+    }
+  }
+}

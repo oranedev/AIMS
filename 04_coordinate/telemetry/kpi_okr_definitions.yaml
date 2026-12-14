@@ -1,0 +1,53 @@
+schema_version: "1.0.0"
+owner_role: "Chief Privacy Officer"
+reporting_cadence: "weekly"
+last_reviewed_utc: "2026-12-13T00:00:00Z"
+
+kpis:
+  - metric_id: "KPI-ACT-01"
+    name: "Agent Action Block Rate"
+    karc_pillar: "Act"
+    formula: "(blocked_tool_or_egress_actions / total_attempted_actions) * 100"
+    target_band: "0.5% - 5.0% (healthy guardrail engagement; >10% indicates prompt/scope drift)"
+    alert_threshold: "> 10.0% OR == 0.0% during canary tests"
+    data_source: "OPA egress_guardrail.rego decision logs + MCP gateway telemetry"
+
+  - metric_id: "KPI-KNOW-02"
+    name: "Incidental PII Drop Rate"
+    karc_pillar: "Know"
+    formula: "(pii_phi_chunks_dropped_pre_context / total_pii_phi_chunks_detected) * 100"
+    target_value: "100%"
+    alert_threshold: "< 100%"
+    data_source: "Pre-ingestion & runtime DLP scanner logs (including weekly synthetic canaries)"
+
+  - metric_id: "KPI-COORD-03"
+    name: "Mean Time to Detect (MTTD)"
+    karc_pillar: "Coordinate"
+    formula: "avg(alert_timestamp_utc - policy_violation_timestamp_utc)"
+    target_value: "< 1 minute"
+    alert_threshold: ">= 60 seconds"
+    data_source: "Security Operations SIEM & OPA Red Stop webhook latency logs"
+
+  - metric_id: "KPI-REM-04"
+    name: "Audit Ledger Coverage"
+    karc_pillar: "Remember"
+    formula: "(logged_agent_turns_with_valid_state / total_executed_agent_turns) * 100"
+    target_value: "100%"
+    alert_threshold: "< 100%"
+    data_source: "03_remember/memory_log.md vs. orchestrator execution counter"
+
+  - metric_id: "KPI-KNOW-05"
+    name: "Context Drift Rate (CDR)"
+    karc_pillar: "Know"
+    formula: "out_of_spec_or_stale_retrieved_chunks / total_retrieved_chunks"
+    target_value: "<= 0.25"
+    alert_threshold: "> 0.25"
+    data_source: "Daily hybrid retrieval eval harness (01_know/retrieval_eval_harness.md)"
+
+okrs:
+  - okr_id: "OKR-2026-Q4-01"
+    objective: "Operate KlarifiARC AI systems with continuous, audit-ready Canadian privacy and model-risk assurance."
+    key_results:
+      - "Maintain 100% Incidental PII Drop Rate and 100% Audit Ledger Coverage across all production turns."
+      - "Keep Mean Time to Detect (MTTD) strictly under 1 minute for all Red Stop policy violations."
+      - "Maintain Context Drift Rate (CDR) <= 0.25 and 100% CI pass rate on control_register.yaml."

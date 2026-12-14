@@ -1,0 +1,70 @@
+{
+  "spec_version": "1.0.0",
+  "organization": "KlarifiARC (Small Thangs Inc.)",
+  "jurisdiction": {
+    "country": "Canada",
+    "province_or_state": "Ontario",
+    "applicable_statutes": [
+      "PIPEDA",
+      "Ontario PHIPA",
+      "Ontario MFIPPA",
+      "Ontario FIPPA",
+      "Ontario Bill 194 (EDSTA)",
+      "Quebec Law 25",
+      "OSFI Guideline E-23",
+      "OSFI Guideline B-13"
+    ]
+  },
+  "last_reviewed_utc": "2026-12-13T00:00:00Z",
+  "owner_role": "Chief Privacy Officer",
+  "data_residency_policy": {
+    "primary_region": "ca-central-1",
+    "allowed_regions": [
+      "ca-central-1",
+      "ca-west-1"
+    ],
+    "cross_border_transfer_requires_pia": true
+  },
+  "authoritative_sources": [
+    {
+      "source_id": "SRC-KARC-CTRL-01",
+      "name": "KARC Control Register & Policies",
+      "classification": "INTERNAL",
+      "canonical_uri": "repo://karc-ai-governance/04_coordinate/control_register.yaml",
+      "ingestion_mode": "git_synced",
+      "pii_scrubbing_required": true,
+      "freshness_sla_hours": 24
+    },
+    {
+      "source_id": "SRC-REG-XWALK-02",
+      "name": "Canadian & Global Regulatory Crosswalks",
+      "classification": "PUBLIC",
+      "canonical_uri": "repo://karc-ai-governance/04_coordinate/crosswalks/",
+      "ingestion_mode": "git_synced",
+      "pii_scrubbing_required": false,
+      "freshness_sla_hours": 168
+    },
+    {
+      "source_id": "SRC-ARCH-SPEC-03",
+      "name": "KlarifiARC Approved System Architecture Specs",
+      "classification": "CONFIDENTIAL",
+      "canonical_uri": "repo://karc-ai-governance/01_know/",
+      "ingestion_mode": "manual_curated",
+      "pii_scrubbing_required": true,
+      "freshness_sla_hours": 72
+    }
+  ],
+  "prohibited_data_classes": [
+    "UNREDACTED_ONTARIO_PHIPA_PHI",
+    "UNREDACTED_SIN_OR_HEALTH_CARD_NUMBERS",
+    "RAW_MFIPPA_MUNICIPAL_CONSTITUENT_RECORDS",
+    "PRODUCTION_API_SECRETS_AND_PRIVATE_KEYS",
+    "UNCONSENTED_BIOMETRIC_IDENTIFIERS"
+  ],
+  "retrieval_guardrails": {
+    "max_context_tokens": 3500,
+    "semantic_ratio": 0.65,
+    "min_citation_grounding_score": 0.90,
+    "require_source_hash": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "SES-20261213-KARC-001",
+  "turn_number": 3,
+  "timestamp_utc": "2026-12-13T18:30:00Z",
+  "status": "HITL_BLOCKED",
+  "active_karc_pillar": "Act",
+  "intent_ref": "04_coordinate/templates/intent_spec_template.md#INTENT-2026-014",
+  "context_tokens_used": 2840,
+  "confidence_score": 0.93,
+  "dlp_scan_status": "CLEAN",
+  "hitl_gate": {
+    "required": true,
+    "approved": false,
+    "trigger_code": "RS-03",
+    "approver_role": "Chief Privacy Officer",
+    "approval_reference": null
+  },
+  "last_action_summary": "Drafted update to egress_guardrail.rego; halted before PR merge pending RS-03 Control Owner sign-off.",
+  "audit_log_pointer": "03_remember/memory_log.example.md#LOG-20261213-003"
+}

@@ -1,0 +1,86 @@
+schema_version: "1.0.0"
+owner_role: "Security Operations Lead"
+last_reviewed_utc: "2026-12-13T00:00:00Z"
+default_policy: "deny_by_default"
+
+global_limits:
+  default_timeout_seconds: 15
+  max_timeout_seconds: 60
+  max_retries_per_turn: 2
+  retry_backoff_seconds: 2
+  require_mcp_server_allowlist: true
+  block_unredacted_pii_egress: true
+
+tools:
+  - tool_id: "TOOL-READ-REPO-01"
+    name: "governance_repo_read"
+    access_scope: "READ"
+    mcp_boundary: "local_readonly_fs"
+    allowed_paths:
+      - "01_know/**"
+      - "02_act/**"
+      - "03_remember/**"
+      - "04_coordinate/**"
+    denied_paths:
+      - "_archive/**"
+      - ".env*"
+      - "secrets/**"
+    timeout_seconds: 10
+    retry_budget: 1
+    hitl_required: false
+    audit_log_level: "STANDARD"
+
+  - tool_id: "TOOL-READ-VECTOR-02"
+    name: "hybrid_knowledge_search"
+    access_scope: "READ"
+    mcp_boundary: "ca_central_retrieval_readonly"
+    allowed_classifications:
+      - "PUBLIC"
+      - "INTERNAL"
+      - "CONFIDENTIAL"
+    denied_classifications:
+      - "RESTRICTED_PII"
+      - "RESTRICTED_PHI"
+      - "MUNICIPAL_PROTECTED"
+    timeout_seconds: 15
+    retry_budget: 2
+    hitl_required: false
+    audit_log_level: "STANDARD"
+
+  - tool_id: "TOOL-WRITE-STATE-03"
+    name: "append_audit_and_state"
+    access_scope: "WRITE_LOW_IMPACT"
+    mcp_boundary: "append_only_ledger_writer"
+    allowed_paths:
+      - "03_remember/state.json"
+      - "03_remember/memory_log.md"
+    timeout_seconds: 10
+    retry_budget: 2
+    hitl_required: false
+    audit_log_level: "IMMUTABLE_FULL"
+
+  - tool_id: "TOOL-WRITE-PR-04"
+    name: "open_governance_pull_request"
+    access_scope: "WRITE_HIGH_IMPACT"
+    mcp_boundary: "github_pr_scoped_token"
+    allowed_targets:
+      - "branch:feature/*"
+      - "branch:governance/*"
+    denied_targets:
+      - "branch:main"
+    timeout_seconds: 30
+    retry_budget: 1
+    hitl_required: true
+    hitl_approver_role: "Control Owner / Chief Privacy Officer"
+    audit_log_level: "IMMUTABLE_FULL"
+
+  - tool_id: "TOOL-WRITE-EGRESS-05"
+    name: "external_webhook_or_email_notify"
+    access_scope: "WRITE_EXTERNAL_EGRESS"
+    mcp_boundary: "egress_proxy_with_opa_gate"
+    opa_policy_ref: "02_act/policy_as_code/egress_guardrail.rego"
+    timeout_seconds: 20
+    retry_budget: 1
+    hitl_required: true
+    hitl_approver_role: "Chief Privacy Officer"
+    audit_log_level: "IMMUTABLE_FULL"

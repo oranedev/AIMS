@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://klarifiarc.smallthangs.ca/schemas/truth_spec.schema.json",
+  "title": "KlarifiARC Canonical Enterprise Truth Specification",
+  "description": "Schema defining authoritative enterprise ground-truth sources, data classification ceilings, residency rules, and retrieval governance constraints for Pillar K (Know).",
+  "type": "object",
+  "required": [
+    "spec_version",
+    "organization",
+    "jurisdiction",
+    "last_reviewed_utc",
+    "owner_role",
+    "data_residency_policy",
+    "authoritative_sources",
+    "prohibited_data_classes",
+    "retrieval_guardrails"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "organization": {
+      "type": "string",
+      "minLength": 2
+    },
+    "jurisdiction": {
+      "type": "object",
+      "required": ["country", "province_or_state", "applicable_statutes"],
+      "additionalProperties": false,
+      "properties": {
+        "country": { "type": "string", "minLength": 2 },
+        "province_or_state": { "type": "string", "minLength": 2 },
+        "applicable_statutes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        }
+      }
+    },
+    "last_reviewed_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "owner_role": {
+      "type": "string",
+      "minLength": 3
+    },
+    "data_residency_policy": {
+      "type": "object",
+      "required": ["primary_region", "allowed_regions", "cross_border_transfer_requires_pia"],
+      "additionalProperties": false,
+      "properties": {
+        "primary_region": { "type": "string", "minLength": 2 },
+        "allowed_regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "cross_border_transfer_requires_pia": { "type": "boolean" }
+      }
+    },
+    "authoritative_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "name",
+          "classification",
+          "canonical_uri",
+          "ingestion_mode",
+          "pii_scrubbing_required",
+          "freshness_sla_hours"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^SRC-[A-Z0-9-]+$"
+          },
+          "name": { "type": "string", "minLength": 3 },
+          "classification": {
+            "type": "string",
+            "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED_PII", "RESTRICTED_PHI", "MUNICIPAL_PROTECTED"]
+          },
+          "canonical_uri": { "type": "string", "minLength": 3 },
+          "ingestion_mode": {
+            "type": "string",
+            "enum": ["git_synced", "approved_api_readonly", "manual_curated"]
+          },
+          "pii_scrubbing_required": { "type": "boolean" },
+          "freshness_sla_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8760
+          }
+        }
+      }
+    },
+    "prohibited_data_classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "retrieval_guardrails": {
+      "type": "object",
+      "required": ["max_context_tokens", "semantic_ratio", "min_citation_grounding_score", "require_source_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 4000
+        },
+        "semantic_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "min_citation_grounding_score": {
+          "type": "number",
+          "minimum": 0.85,
+          "maximum": 1.0
+        },
+        "require_source_hash": { "type": "boolean" }
+      }
+    }
+  }
+}
